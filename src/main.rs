@@ -14,6 +14,15 @@ fn main() {
     let (position, height) = read_camel(board, Camel::Green.clone());
     println!("Camel Position Raw {position}, Raw height {height}");
 
+    let mut position: u64 = 16;
+    let mut height: u64 = 4;
+    board = write_cammel(board, Camel::Green.clone(), &position, &height);
+    println!("Raw Bits {:0b}", read_bits(board, 0, 8));
+    let (position_read, height_read) = read_camel(board, Camel::Green.clone());
+    println!("Camel Position Raw {position_read}, Raw height {height_read}");
+
+    
+
     
 }
 
@@ -24,7 +33,7 @@ fn read_bits(board: u64, start_bit: u32, width: u32) -> u64 {
     shifted & mask
 }
 
-fn write_bits(board: u64, start_bit: u32, width: u32, value: u64) -> u64 {
+fn write_bits(board: u64, start_bit: u32, width: u32, value: &u64) -> u64 {
     let mask = (1u64 << width) - 1;
     let cleared_board = board & !(mask << start_bit);
     let positioned_value = (value & mask) << start_bit;
@@ -38,5 +47,9 @@ fn read_camel(board: u64, Camel: Camel) -> (u64, u64) {
 
 }
 
-
+fn write_cammel(board: u64, Camel: Camel, pos: &u64, height: &u64) -> u64 {
+    write_bits(board, Camel.clone() as u32, 5, pos);
+    write_bits(board, Camel.clone() as u32 + 5, 3, height);
+    board
+}
 
