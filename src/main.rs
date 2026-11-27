@@ -10,16 +10,19 @@ enum Camel {
 }
 
 fn main() {
-    let mut board: u64 = 0b_0001_0001_1001_1001;
+    let mut board: u64 = 0b_1001_1001;
     let (position, height) = read_camel(board, Camel::Green.clone());
+    println!("Raw Bits {:0b}", read_bits(board, 0, 8));
     println!("Camel Position Raw {position}, Raw height {height}");
 
     let mut position: u64 = 16;
     let mut height: u64 = 4;
     board = write_cammel(board, Camel::Green.clone(), &position, &height);
+    // board = 0b_100_1000_0;
     println!("Raw Bits {:0b}", read_bits(board, 0, 8));
     let (position_read, height_read) = read_camel(board, Camel::Green.clone());
-    println!("Camel Position Raw {position_read}, Raw height {height_read}");
+    println!("Camel Position Raw {position_read}");
+    println!("Cammel Raw Height {height_read}")
 
     
 
@@ -47,9 +50,10 @@ fn read_camel(board: u64, Camel: Camel) -> (u64, u64) {
 
 }
 
-fn write_cammel(board: u64, Camel: Camel, pos: &u64, height: &u64) -> u64 {
-    write_bits(board, Camel.clone() as u32, 5, pos);
-    write_bits(board, Camel.clone() as u32 + 5, 3, height);
+fn write_cammel(mut board: u64, Camel: Camel, pos: &u64, height: &u64) -> u64 {
+    board = write_bits(board, Camel.clone() as u32, 5, pos);
+    board = write_bits(board, Camel.clone() as u32 + 5, 3, height);
+    println!("Raw bites of board, {:0b}", board);
     board
 }
 
