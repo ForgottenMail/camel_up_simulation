@@ -1,13 +1,11 @@
 use std::collections::HashMap;
 
-struct die_roll {
-
-    Camel: Camel,
+struct DieRoll {
+    camel: Camel,
     value: u32,
 }
 
-#[derive(Clone)]
-#[derive(PartialEq)]
+#[derive(Clone, PartialEq, Eq, Hash, Debug)]
 enum Camel {
     Green = 0,
     Yellow = 8,
@@ -19,24 +17,100 @@ enum Camel {
 }
 
 fn main() {
-    let mut board: u64 = 0b_1001_1001;
-    let (position, height) = read_Camel(board, Camel::Green.clone());
-    println!("Raw Bits {:0b}", read_bits(board, 0, 8));
-    println!("Camel Position Raw {position}, Raw height {height}");
+    let mut board: u64 = 0;
 
-    let mut position: u64 = 16;
-    let mut height: u64 = 4;
-    board = write_cammel(board, Camel::Green.clone(), &position, &height);
-    println!("Raw Bits {:0b}", read_bits(board, 0, 8));
-    let (position_read, height_read) = read_Camel(board, Camel::Green.clone());
-    println!("Camel Position Raw {position_read}");
-    println!("Cammel Raw Height {height_read}")
+    let rolls: Vec<DieRoll> = vec![
+        DieRoll {
+            camel: Camel::Green,
+            value: 1,
+        },
+        DieRoll {
+            camel: Camel::Green,
+            value: 2,
+        },
+        DieRoll {
+            camel: Camel::Green,
+            value: 3,
+        },
+        DieRoll {
+            camel: Camel::Yellow,
+            value: 1,
+        },
+        DieRoll {
+            camel: Camel::Yellow,
+            value: 2,
+        },
+        DieRoll {
+            camel: Camel::Yellow,
+            value: 3,
+        },
+        DieRoll {
+            camel: Camel::Red,
+            value: 1,
+        },
+        DieRoll {
+            camel: Camel::Red,
+            value: 2,
+        },
+        DieRoll {
+            camel: Camel::Red,
+            value: 3,
+        },
+        DieRoll {
+            camel: Camel::Blue,
+            value: 1,
+        },
+        DieRoll {
+            camel: Camel::Blue,
+            value: 2,
+        },
+        DieRoll {
+            camel: Camel::Blue,
+            value: 3,
+        },
+        DieRoll {
+            camel: Camel::Purple,
+            value: 1,
+        },
+        DieRoll {
+            camel: Camel::Purple,
+            value: 2,
+        },
+        DieRoll {
+            camel: Camel::Purple,
+            value: 3,
+        },
+        DieRoll {
+            camel: Camel::Black,
+            value: 1,
+        },
+        DieRoll {
+            camel: Camel::Black,
+            value: 2,
+        },
+        DieRoll {
+            camel: Camel::Black,
+            value: 3,
+        },
+        DieRoll {
+            camel: Camel::White,
+            value: 1,
+        },
+        DieRoll {
+            camel: Camel::White,
+            value: 2,
+        },
+        DieRoll {
+            camel: Camel::White,
+            value: 3,
+        },
+    ];
 
-    
-
-    
+    println!(
+        "Results: {:#?}",
+        simulate_leg(board, rolls, None, None, None)
+    );
 }
-
 
 fn read_bits(board: u64, start_bit: u32, width: u32) -> u64 {
     let shifted = board >> start_bit;
@@ -48,58 +122,124 @@ fn write_bits(board: u64, start_bit: u32, width: u32, value: &u64) -> u64 {
     let mask = (1u64 << width) - 1;
     let cleared_board = board & !(mask << start_bit);
     let positioned_value = (value & mask) << start_bit;
+
     cleared_board | positioned_value
 }
 
-fn read_Camel(board: u64, Camel: Camel) -> (u64, u64) {
-    let position = read_bits(board, Camel.clone() as u32, 5);
-    let height = read_bits(board, Camel.clone() as u32 + 5, 3);
-    (position, height)
+fn read_camel(board: u64, camel: Camel) -> (u64, u64) {
+    let position = read_bits(board, camel.clone() as u32, 5);
+    let height = read_bits(board, camel.clone() as u32 + 5, 3);
 
+    (position, height)
 }
 
-fn write_cammel(mut board: u64, Camel: Camel, pos: &u64, height: &u64) -> u64 {
-    board = write_bits(board, Camel.clone() as u32, 5, pos);
-    board = write_bits(board, Camel.clone() as u32 + 5, 3, height);
-    println!("Raw bites of board, {:0b}", board);
+fn write_camel(mut board: u64, camel: Camel, pos: &u64, height: &u64) -> u64 {
+    board = write_bits(board, camel.clone() as u32, 5, pos);
+    board = write_bits(board, camel.clone() as u32 + 5, 3, height);
+
+    println!("Raw bits of board, {:0b}", board);
+
     board
 }
 
-fn simulate_leg(board: u64, rolls: Vec<die_roll>, retain: Option<Camel>, roll: Option<die_roll>, probabilities: Option<HashMap<Camel, u32>>) -> HashMap<Camel, u32> {
-    
-    match roll{
-        Some(roll) => {
-             *probabilities.entry(roll.Camel).or_insert(0.0) += roll.value;       
+fn move_camel(board: u64, roll: DieRoll) -> u64 {
+    let color = roll.camel.clone();
+    let (pos, _) = read_camel(board, color.clone());
 
+    let colors = vec![
+        Camel::Green,
+        Camel::Yellow,
+        Camel::Red,
+        Camel::Blue,
+        Camel::Purple,
+        Camel::Black,
+        Camel::White,
+    ];
+
+    let mut position: u64;
+    let mut height: u64 = 0;
+
+    for camel in colors {
+        (position, _) = read_camel(board, camel);
+
+        if pos == position {
+            height += 1;
         }
-        _ => (),
-
     }
-    
+
+    write_camel(board, color, &pos, &height)
+}
+
+fn first_cammel(board: u64) -> Camel {
+    let colors = vec![
+        Camel::Green,
+        Camel::Yellow,
+        Camel::Red,
+        Camel::Blue,
+        Camel::Purple,
+        Camel::Black,
+        Camel::White,
+    ];
+
+    let mut pos;
+    let mut height;
+
+    let mut record_camel = Camel::Green;
+    let mut record_pos = 0;
+    let mut record_height = 0;
+
+    for camel in colors {
+        (pos, height) = read_camel(board, camel.clone());
+
+        if pos >= record_pos && height > record_height {
+            record_camel = camel;
+            record_pos = pos;
+            record_height = height;
+        }
+    }
+
+    record_camel
+}
+
+fn simulate_leg(
+    mut board: u64,
+    mut rolls: Vec<DieRoll>,
+    retain: Option<Camel>,
+    roll: Option<DieRoll>,
+    mut probabilities: Option<HashMap<Camel, u32>>,
+) -> HashMap<Camel, u32> {
+    match roll {
+        Some(roll) => {
+            board = move_camel(board, roll);
+        }
+        None => (),
+    }
+
     match retain {
         Some(retain) => {
-                rolls.retain(|roll| roll.Camel != roll.Camel);
-
+            rolls.retain(|roll| roll.camel != retain);
         }
-        _ => (),
+        None => (),
     }
 
     if rolls.len() <= 3 {
+        let winner = first_cammel(board);
 
+        let probabilities = probabilities.get_or_insert_with(HashMap::new);
+        *probabilities.entry(winner).or_insert(0) += 1;
     } else {
         for roll in rolls {
-            let retain = roll.Camel;
-            let probabilities = simulate_leg(board, rolls, Some(retain), Some(roll), Some(probabilities));
-        } 
+            let retain = roll.camel.clone();
 
-        probabilities
-
+            probabilities = Some(simulate_leg(
+                board,
+                Vec::new(),
+                Some(retain),
+                Some(roll),
+                probabilities,
+            ));
+        }
     }
 
-
-
-
-
-    
-    
+    probabilities.unwrap_or_default()
 }
